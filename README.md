@@ -19,6 +19,7 @@ This is not a social fitness app. It is a training instrument for one person. Th
 - Runs loaded exercises two ways: tempo for accessories, or an open set where you log the reps and the rest timer follows.
 - Includes a gym library (squat, bench, curl, and the rest) and ready-made Full Body, Push, Pull, and Legs programs.
 - Shows a weekly streak, a 12-week calendar, volume, and how this session compared with the last one.
+- Settings → Sample history draws a log from 15 Oct 2026 through 14 Dec 2026 on this device, using the current routine. Saved workouts, sync, backups, and Coach stay on the real log.
 - Exports and imports a JSON backup from Settings.
 - Exports a plain-text training log from Settings for pasting into ChatGPT or another model.
 - Resumes an incomplete workout if you leave mid-session.
@@ -40,7 +41,7 @@ This is not a social fitness app. It is a training instrument for one person. Th
 | Program  | Several programs: order, duplicate, per-exercise steppers, and the gym library |
 | Coach    | Draft a program, edit one exercise, or read recent sessions                    |
 | Schedule | Routines: rotation, weekdays, shift, days per week, reminder time              |
-| Settings | Account and sync, weekly goal, sound, appearance, JSON backup, AI training log |
+| Settings | Account and sync, weekly goal, sound, appearance, sample history, JSON backup, AI training log |
 
 
 ---
@@ -349,7 +350,7 @@ npx cap run ios
 npx cap run android
 ```
 
-When the Pi is already installing on the phone, run `npm run ios:setup` again instead of another Xcode Run. The Mac signs it as `com.momentum.workout` and the Pi installs that over the existing app, so the workouts stay and iOS does not ask you to trust the developer again. When that free profile has less than two days left, the Pi signs a new one for the same app and leaves the trusted profile in place. The phone has to be unlocked on the home Wi-Fi. Settings → **Update now** starts that install. The Pi updates that paired iPhone only. Another phone in the house is installed with Xcode Run, and that person signs into their own tssamuel.com account.
+When the Pi is already installing on the phone, run `npm run ios:setup` again instead of another Xcode Run. The Mac signs it as `com.momentum.workout` and the Pi installs that over the existing app, so the workouts stay and iOS does not ask you to trust the developer again. When that free profile has less than two days left, the Pi signs a new one for the same app and leaves the trusted profile in place. The phone has to be unlocked on the home Wi-Fi. Settings → **Update now** starts that install. The Tailscale admin page can check the phone, install that build, and renew the signature from the Momentum card. The Pi updates that paired iPhone only. Another phone in the house is installed with Xcode Run, and that person signs into their own tssamuel.com account.
 
 `cap:sync` rebuilds `dist/` and copies it into `ios/` and `android/`. Skipping it leaves the phone on the old bundle.
 
@@ -401,6 +402,7 @@ src/
   hooks/             Settings, prepared workout, runner, resume, reminders
   platform/          Haptics, wake lock, notifications, files, sign-in
   progression/       Rep-range algorithm and apply helpers
+  preview/           Local sample history. Delete this folder and the screen hooks that import it.
   schedule/          Which program is due, and the next week of reminders
   screens/           Route-level UI
   sync/              Outbox, push, pull, restore, device token

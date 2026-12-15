@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { deleteCompletedSession } from '@/database/repository';
 import { useSessionDetail, useSessionInsights } from '@/hooks/useSessionInsights';
+import { isPreviewSessionId } from '@/preview/generate';
 import { formatDuration, formatDateLong } from '@/utils/time';
 import { formatTempo } from '@/utils/tempo';
 
@@ -19,8 +20,23 @@ export function HistoryDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!detail || !insights) return <p className="text-[var(--muted)]">Loading…</p>;
+  if (detail === undefined || (detail && insights === undefined)) {
+    return <p className="text-[var(--muted)]">Loading…</p>;
+  }
+  if (!detail) {
+    return (
+      <main>
+        <Link to="/history" className="inline-flex items-center gap-1 text-sm text-[var(--muted)]">
+          <Icon name="chevron-left" size={16} />
+          History
+        </Link>
+        <p className="mt-6 text-[var(--muted)]">This workout isn’t in the log.</p>
+      </main>
+    );
+  }
+  if (!insights) return <p className="text-[var(--muted)]">Loading…</p>;
   const { session, exercises } = detail;
+  const sample = isPreviewSessionId(session.id);
 
   return (
     <main>
@@ -69,9 +85,11 @@ export function HistoryDetailScreen() {
           );
         })}
       </section>
-      <Button className="mt-10 w-full" variant="ghost" onClick={() => setConfirming(true)}>
-        Delete workout
-      </Button>
+      {sample ? null : (
+        <Button className="mt-10 w-full" variant="ghost" onClick={() => setConfirming(true)}>
+          Delete workout
+        </Button>
+      )}
       {error ? <p className="mt-3 text-sm text-[var(--muted)]">{error}</p> : null}
       <ConfirmDialog
         open={confirming}

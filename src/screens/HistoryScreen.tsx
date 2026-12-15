@@ -3,7 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { SectionLabel } from '@/components/ui/SectionLabel';
-import { listSessions } from '@/database/repository';
+import { SampleHistoryNote } from '@/preview/SampleHistoryNote';
+import { usePreviewHistory } from '@/preview/flag';
+import { listVisibleSessions } from '@/preview/read';
 import type { WorkoutSession } from '@/types';
 import { formatClock } from '@/utils/time';
 
@@ -24,12 +26,14 @@ function groupByMonth(sessions: WorkoutSession[]): Array<{ label: string; rows: 
 }
 
 export function HistoryScreen() {
-  const sessions = useLiveQuery(() => listSessions(), []);
+  const preview = usePreviewHistory();
+  const sessions = useLiveQuery(() => listVisibleSessions(), [preview]);
   const groups = groupByMonth(sessions ?? []);
   return (
     <main>
       <p className="text-xs tracking-[0.25em] text-[var(--muted)]">HISTORY</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Workouts</h1>
+      <SampleHistoryNote />
       {sessions && sessions.length > 0 ? (
         <p className="mt-2 text-[var(--muted)]">
           {sessions.length} logged · {sessions.reduce((sum, row) => sum + row.totalReps, 0)} reps total

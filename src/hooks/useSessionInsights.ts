@@ -1,5 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import * as repo from '@/database/repository';
+import { isPreviewSessionId } from '@/preview/generate';
+import { usePreviewHistory } from '@/preview/flag';
+import { previewExerciseHistory, visibleSessionDetail } from '@/preview/read';
 import type { ProgressionState } from '@/types';
 import { completedAmounts, previousRowBefore, prTimeline } from '@/utils/stats';
 
@@ -14,19 +17,23 @@ export type ExerciseInsight = {
 export type SessionDetail = NonNullable<Awaited<ReturnType<typeof repo.getSessionDetail>>>;
 
 export function useSessionDetail(sessionId: string | undefined) {
+  const preview = usePreviewHistory();
   return useLiveQuery(
-    () => (sessionId ? repo.getSessionDetail(sessionId) : Promise.resolve(null)),
-    [sessionId],
+    () => (sessionId ? visibleSessionDetail(sessionId) : Promise.resolve(null)),
+    [sessionId, preview],
   );
 }
 
 export function useSessionInsights(detail: SessionDetail | null | undefined) {
+  const preview = usePreviewHistory();
   return useLiveQuery(async () => {
     const insights = new Map<string, ExerciseInsight>();
     if (!detail) return insights;
     for (const { exercise, sets } of detail.exercises) {
       const progression = await repo.getProgression(exercise.exerciseId);
-      const history = await repo.getExerciseHistory(exercise.exerciseId);
+      const history = isPreviewSessionId(detail.session.id)
+        ? await previewExerciseHistory(exercise.exerciseId)
+        : await repo.getExerciseHistory(exercise.exerciseId);
       const prev = previousRowBefore(history, detail.session.id);
       const pr = prTimeline(history).find((event) => event.sessionId === detail.session.id);
       insights.set(exercise.id, {
@@ -40,5 +47,5 @@ export function useSessionInsights(detail: SessionDetail | null | undefined) {
       });
     }
     return insights;
-  }, [detail]);
+  }, [detail, preview]);
 }

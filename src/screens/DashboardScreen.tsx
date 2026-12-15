@@ -12,13 +12,14 @@ import { useSettings } from '@/hooks/useSettings';
 import { defaultRoutine } from '@/database/seed';
 import {
   deleteProgram,
-  lastCompletedSession,
   listPrograms,
   listRoutines,
   listScheduleSessions,
-  listWorkoutDates,
   nextProgramInRotation,
 } from '@/database/repository';
+import { SampleHistoryNote } from '@/preview/SampleHistoryNote';
+import { usePreviewHistory } from '@/preview/flag';
+import { lastVisibleSession, visibleWorkoutDates } from '@/preview/read';
 import { resolveDay, type ResolvedRoutine } from '@/schedule/resolve';
 import { estimateWorkoutMinutes, totalPrescribedSets } from '@/utils/duration';
 import { formatRepRange, formatSetRepPreview } from '@/utils/prescription';
@@ -32,8 +33,9 @@ export function DashboardScreen() {
   const routines = useLiveQuery(() => listRoutines(), []);
   const sessions = useLiveQuery(() => listScheduleSessions(), []);
   const upNext = useLiveQuery(() => nextProgramInRotation(), []);
-  const last = useLiveQuery(() => lastCompletedSession(), []);
-  const dates = useLiveQuery(() => listWorkoutDates(), []);
+  const preview = usePreviewHistory();
+  const last = useLiveQuery(() => lastVisibleSession(), [preview]);
+  const dates = useLiveQuery(() => visibleWorkoutDates(), [preview]);
   const settings = useSettings();
 
   if (!programs || !routines || !sessions || !upNext) {
@@ -67,6 +69,7 @@ export function DashboardScreen() {
         {greetingForNow().toUpperCase()}
       </p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Next workout</h1>
+      <SampleHistoryNote />
       <nav aria-label="More" className="mt-5 flex flex-wrap gap-2">
         <HomeLink to="/schedule">Schedule</HomeLink>
         <HomeLink to="/coach">Coach</HomeLink>

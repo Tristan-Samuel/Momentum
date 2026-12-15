@@ -7,7 +7,10 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { SectionLabel } from '@/components/ui/SectionLabel';
-import { getExerciseHistory, listPreparedPrograms, listRepVolumes } from '@/database/repository';
+import { listPreparedPrograms } from '@/database/repository';
+import { SampleHistoryNote } from '@/preview/SampleHistoryNote';
+import { usePreviewHistory } from '@/preview/flag';
+import { listVisibleRepVolumes, visibleExerciseHistory } from '@/preview/read';
 import { formatAmount, measureNoun, unitSuffix } from '@/utils/prescription';
 import {
   completedAmounts,
@@ -22,8 +25,9 @@ import {
 import { formatDate } from '@/utils/time';
 
 export function ProgressScreen() {
+  const preview = usePreviewHistory();
   const programs = useLiveQuery(() => listPreparedPrograms(), []);
-  const volumes = useLiveQuery(() => listRepVolumes(), []);
+  const volumes = useLiveQuery(() => listVisibleRepVolumes(), [preview]);
   const [exerciseId, setExerciseId] = useState<string>('');
   const allExercises = useMemo(
     () => (programs ?? []).flatMap((program) => program.exercises),
@@ -32,8 +36,8 @@ export function ProgressScreen() {
   const selectedId = exerciseId || allExercises[0]?.exerciseId || '';
   const item = allExercises.find((row) => row.exerciseId === selectedId);
   const history = useLiveQuery(
-    () => (selectedId ? getExerciseHistory(selectedId) : Promise.resolve([])),
-    [selectedId],
+    () => (selectedId ? visibleExerciseHistory(selectedId) : Promise.resolve([])),
+    [selectedId, preview],
   );
 
   const measure = item?.measure ?? 'reps';
@@ -76,6 +80,7 @@ export function ProgressScreen() {
     <main>
       <p className="text-xs tracking-[0.25em] text-[var(--muted)]">PROGRESS</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight">Trends</h1>
+      <SampleHistoryNote />
 
       <Card tone="plain" className="mt-6">
         <SectionLabel action={<span className="text-xs text-[var(--muted)]">Reps per week</span>}>

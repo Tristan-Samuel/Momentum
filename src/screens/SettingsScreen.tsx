@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { useSettings } from '@/hooks/useSettings';
+import { setPreviewHistoryEnabled, usePreviewHistory } from '@/preview/flag';
 import { AccountSection } from '@/components/AccountSection';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -34,6 +35,7 @@ import type { LoadUnit, SoundProfile, ThemePreference } from '@/types';
 
 export function SettingsScreen() {
   const settings = useSettings();
+  const sampleHistory = usePreviewHistory();
   const [cueStatus, setCueStatus] = useState<string | null>(null);
   const [notifyStatus, setNotifyStatus] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -232,6 +234,15 @@ export function SettingsScreen() {
             onChange={(reducedMotion) => void updateSettings({ reducedMotion })}
           />
         </div>
+      </Group>
+
+      <Group label="Sample history">
+        <Switch
+          label="Sample history"
+          description="Shows a generated log from 15 Oct through 14 Dec on this device only. Saved workouts stay as they are."
+          checked={sampleHistory}
+          onChange={setPreviewHistoryEnabled}
+        />
       </Group>
 
       <Group label="Backup">
